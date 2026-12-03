@@ -1,1 +1,6 @@
+#Ignore these files the way she used to ignore me
+
 *.exe
+*.o
+*.d
+triage

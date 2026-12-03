@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <signal.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -26,6 +27,32 @@ void enableUtf8(void) {
 void enableAnsi(void) {}
 void enableUtf8(void) {}
 #endif
+
+/* Alternate screen: no scrollback, original terminal restored on exit. */
+static int inAltScreen = 0;
+
+void leaveAltScreen(void) {
+    if (!inAltScreen)
+        return;
+    inAltScreen = 0;
+    printf("\033[?1049l");
+    fflush(stdout);
+}
+
+static void onInterrupt(int sig) {
+    (void)sig;
+    exit(130); /* atexit() restores the screen */
+}
+
+void enterAltScreen(void) {
+    if (inAltScreen)
+        return;
+    inAltScreen = 1;
+    printf("\033[?1049h\033[2J\033[H");
+    fflush(stdout);
+    atexit(leaveAltScreen);
+    signal(SIGINT, onInterrupt);
+}
 
 void clearScreen(void) {
     printf("\033[2J\033[H");
@@ -165,17 +192,78 @@ void printPatient(Patient p) {
     printf("#%-7d\n", p.seq + 1);
 }
 
+/* Box-drawing characters (falls back to ASCII when USE_UNICODE is 0) */
+#if USE_UNICODE
+#define B_TL "╭"
+#define B_TR "╮"
+#define B_BL "╰"
+#define B_BR "╯"
+#define B_H  "─"
+#define B_V  "│"
+#define B_TD "┬"
+#define B_TU "┴"
+#define B_LT "├"
+#define B_RT "┤"
+#else
+#define B_TL "+"
+#define B_TR "+"
+#define B_BL "+"
+#define B_BR "+"
+#define B_H  "-"
+#define B_V  "|"
+#define B_TD "+"
+#define B_TU "+"
+#define B_LT "+"
+#define B_RT "+"
+#endif
+
+#define MENU_NUM_W  3   /* " 1 "                      */
+#define MENU_TEXT_W 32  /* " Display all waiting ... " */
+
+static void repeat(const char *s, int n) {
+    while (n-- > 0)
+        fputs(s, stdout);
+}
+
+static void menuRule(const char *l, const char *mid, const char *r) {
+    printf(GREY "%s", l);
+    repeat(B_H, MENU_NUM_W);
+    printf("%s", mid);
+    repeat(B_H, MENU_TEXT_W);
+    printf("%s" RESET "\n", r);
+}
+
+static void menuRow(int n, const char *text) {
+    printf(GREY B_V RESET TEAL " %d " RESET GREY B_V RESET " %-*s " GREY B_V RESET "\n",
+           n, MENU_TEXT_W - 2, text);
+}
+
 void printMenu(void) {
-    printf("\n" RED "+ HOSPITAL EMERGENCY TRIAGE +" RESET "\n\n");
-    printf(TEAL "1." RESET " Admit new patient\n");
-    printf(TEAL "2." RESET " Treat next patient\n");
-    printf(TEAL "3." RESET " View next patient\n");
-    printf(TEAL "4." RESET " Search patient by ID\n");
-    printf(TEAL "5." RESET " Change patient priority\n");
-    printf(TEAL "6." RESET " Remove patient from queue\n");
-    printf(TEAL "7." RESET " Display all waiting patients\n");
-    printf(TEAL "8." RESET " Display heap array\n");
-    printf(TEAL "9." RESET " Exit\n");
+    static const char *items[] = {
+        "Admit new patient",
+        "Treat next patient",
+        "View next patient",
+        "Search patient by ID",
+        "Change patient priority",
+        "Remove patient from queue",
+        "Display all waiting patients",
+        "Display heap array",
+        "Exit"
+    };
+    const int total = MENU_NUM_W + 1 + MENU_TEXT_W;
+
+    printf("\n" GREY B_TL);
+    repeat(B_H, total);
+    printf(B_TR RESET "\n");
+
+    printf(GREY B_V RESET RED " %-*s " RESET GREY B_V RESET "\n",
+           total - 2, "HOSPITAL EMERGENCY TRIAGE");
+
+    menuRule(B_LT, B_TD, B_RT);
+    for (int i = 0; i < 9; i++)
+        menuRow(i + 1, items[i]);
+    menuRule(B_BL, B_TU, B_BR);
+    printf("\n");
 }
 
 void waitForEnter(void) {

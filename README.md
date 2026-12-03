@@ -52,26 +52,41 @@ On Windows, ANSI output is enabled automatically where supported. On Linux and
 macOS, the source uses standard ANSI terminal colors.
 
 ## Build and Run
-
-### Windows (MinGW or GCC)
-
+ 
+### With make (any platform with `make`)
+ 
+```bash
+make        # build ./triage (triage.exe on Windows)
+make run    # build and launch
+make clean  # remove build output
+```
+ 
+On MinGW without `make` on your PATH, use `mingw32-make` instead.
+ 
+### Without make
+ 
+#### Windows (MinGW or GCC)
+ 
 ```powershell
-gcc main.c heap.c ui.c -o hospital-triage.exe
-.\hospital-triage.exe
+gcc main.c heap.c ui.c -o triage.exe
+.\triage.exe
 ```
-
-### Linux or macOS
-
+ 
+#### Linux or macOS
+ 
 ```bash
-gcc main.c heap.c ui.c -o hospital-triage
-./hospital-triage
+gcc main.c heap.c ui.c -o triage
+./triage
 ```
-
+ 
 For stricter compiler checks:
-
+ 
 ```bash
-gcc -Wall -Wextra -Wpedantic main.c heap.c ui.c -o hospital-triage
+gcc -Wall -Wextra -Wpedantic main.c heap.c ui.c -o triage
 ```
+ 
+If the spinner or checkmark renders as garbage in your terminal, set
+`USE_UNICODE` to `0` in `config.h` to fall back to plain ASCII.
 
 ## Menu Options
 

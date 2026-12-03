@@ -9,6 +9,8 @@ extern const char *levelName[];
 void enableAnsi(void);
 void enableUtf8(void);
 void clearScreen(void);
+void enterAltScreen(void);
+void leaveAltScreen(void);
 
 int  readLine(char *buf, int size);
 int  readInt(const char *prompt, int lo, int hi);

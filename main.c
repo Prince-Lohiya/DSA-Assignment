@@ -115,6 +115,7 @@ void displayHeapArray(Heap *h) {
 int main(void) {
     enableAnsi();
     enableUtf8();
+    enterAltScreen();
     clearScreen();
     printBanner();
     spinner("Loading triage engine", 15);
@@ -137,10 +138,12 @@ int main(void) {
             case 6: dischargePatient(&h); break;
             case 7: displayQueue(&h); break;
             case 8: displayHeapArray(&h); break;
-            case 9: printf("Exiting. Stay safe.\n"); break;
+            case 9: break;
         }
         if (choice != 9)
             waitForEnter();
     } while (choice != 9);
+    leaveAltScreen();
+    printf("Exiting. Stay safe.\n");
     return 0;
 }
