@@ -1,6 +1,6 @@
 CC      ?= gcc
 CFLAGS  ?= -Wall -Wextra -Wpedantic -O2
-SRC     := main.c heap.c ui.c
+SRC     := main.c heap.c ui.c randgen.c
 OBJ     := $(SRC:.c=.o)
 DEP     := $(OBJ:.o=.d)
 

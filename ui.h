@@ -4,6 +4,8 @@
 #include "config.h"
 #include "heap.h"
 
+#define MENU_EXIT 10
+
 extern const char *levelName[];
 
 void enableAnsi(void);

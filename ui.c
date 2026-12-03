@@ -217,7 +217,7 @@ void printPatient(Patient p) {
 #define B_RT "+"
 #endif
 
-#define MENU_NUM_W  3   /* " 1 "                      */
+#define MENU_NUM_W  4   /* " 10 "                     */
 #define MENU_TEXT_W 32  /* " Display all waiting ... " */
 
 static void repeat(const char *s, int n) {
@@ -234,7 +234,7 @@ static void menuRule(const char *l, const char *mid, const char *r) {
 }
 
 static void menuRow(int n, const char *text) {
-    printf(GREY B_V RESET TEAL " %d " RESET GREY B_V RESET " %-*s " GREY B_V RESET "\n",
+    printf(GREY B_V RESET TEAL " %2d " RESET GREY B_V RESET " %-*s " GREY B_V RESET "\n",
            n, MENU_TEXT_W - 2, text);
 }
 
@@ -248,8 +248,10 @@ void printMenu(void) {
         "Remove patient from queue",
         "Display all waiting patients",
         "Display heap array",
+        "Add randomized patient",
         "Exit"
     };
+    const int count = (int)(sizeof(items) / sizeof(items[0]));
     const int total = MENU_NUM_W + 1 + MENU_TEXT_W;
 
     printf("\n" GREY B_TL);
@@ -260,7 +262,7 @@ void printMenu(void) {
            total - 2, "HOSPITAL EMERGENCY TRIAGE");
 
     menuRule(B_LT, B_TD, B_RT);
-    for (int i = 0; i < 9; i++)
+    for (int i = 0; i < count; i++)
         menuRow(i + 1, items[i]);
     menuRule(B_BL, B_TU, B_BR);
     printf("\n");

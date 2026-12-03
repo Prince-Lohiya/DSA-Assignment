@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "ui.h"
+#include "randgen.h"
 
 void addPatient(Heap *h) {
     if (isFull(h)) {
@@ -112,7 +113,23 @@ void displayHeapArray(Heap *h) {
     printf("\n");
 }
 
+void addRandomPatient(Heap *h) {
+    if (isFull(h)) {
+        printf("Emergency room is full. Cannot admit more patients.\n");
+        return;
+    }
+    Patient p = randomPatient(h);
+    insertPatient(h, p);
+    int idx = findIndex(h, p.id);
+    if (idx != -1)
+        p = h->data[idx];
+    printf("Randomized patient admitted:\n");
+    printHeader();
+    printPatient(p);
+}
+
 int main(void) {
+    randInit();
     enableAnsi();
     enableUtf8();
     enterAltScreen();
@@ -127,7 +144,7 @@ int main(void) {
         clearScreen();
         printBanner();
         printMenu();
-        choice = readInt("Enter choice: ", 1, 9);
+        choice = readInt("Enter choice: ", 1, MENU_EXIT);
         printf("\n");
         switch (choice) {
             case 1: addPatient(&h); break;
@@ -138,11 +155,12 @@ int main(void) {
             case 6: dischargePatient(&h); break;
             case 7: displayQueue(&h); break;
             case 8: displayHeapArray(&h); break;
-            case 9: break;
+            case 9: addRandomPatient(&h); break;
+            case MENU_EXIT: break;
         }
-        if (choice != 9)
+        if (choice != MENU_EXIT)
             waitForEnter();
-    } while (choice != 9);
+    } while (choice != MENU_EXIT);
     leaveAltScreen();
     printf("Exiting. Stay safe.\n");
     return 0;

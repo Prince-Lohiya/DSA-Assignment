@@ -15,6 +15,7 @@ uses arrival order as the tie-breaker.
 - Discharge or remove a waiting patient
 - Display all patients in treatment order
 - Inspect the internal heap array
+- Admit randomized patients with realistic demographics and triage weights for testing
 
 ## Priority Levels
 
@@ -36,8 +37,10 @@ DSA-Assignment/
 |-- main.c          # Menu loop and action handlers
 |-- heap.c          # Min-heap implementation
 |-- ui.c            # Input helper, Visuals
+|-- randgen.c       # Randomized patient generator
 |-- heap.h          # Patient/Heap struct definition and Heap API
 |-- ui.h            # UI API
+|-- randgen.h       # Randomized patient generator API
 |-- config.h        # Constants
 |-- .gitignore
 `-- README.md
@@ -68,21 +71,21 @@ On MinGW without `make` on your PATH, use `mingw32-make` instead.
 #### Windows (MinGW or GCC)
  
 ```powershell
-gcc main.c heap.c ui.c -o triage.exe
+gcc main.c heap.c ui.c randgen.c -o triage.exe
 .\triage.exe
 ```
  
 #### Linux or macOS
  
 ```bash
-gcc main.c heap.c ui.c -o triage
+gcc main.c heap.c ui.c randgen.c -o triage
 ./triage
 ```
  
 For stricter compiler checks:
  
 ```bash
-gcc -Wall -Wextra -Wpedantic main.c heap.c ui.c -o triage
+gcc -Wall -Wextra -Wpedantic main.c heap.c ui.c randgen.c -o triage
 ```
  
 If the spinner or checkmark renders as garbage in your terminal, set
@@ -99,8 +102,16 @@ If the spinner or checkmark renders as garbage in your terminal, set
 6. Remove patient from queue
 7. Display all waiting patients
 8. Display heap array
-9. Exit
+9. Add randomized patient (for testing)
+10. Exit
 ```
+
+### Randomized Patient Distributions
+
+Option `9` (`randgen.c`) generates realistic test patients with unique IDs (`1-99999`),
+diverse `"First Last"` names, weighted age bands (`0-17`: 10%, `18-39`: 20%, `40-70`: 45%,
+`71-95`: 22%, `96-110`: 3%), and weighted triage priorities (`1`: 5%, `2`: 15%, `3`: 35%,
+`4`: 30%, `5`: 15%), with a ~30% chance of shifting one level more urgent for ages `<= 5` or `>= 75`.
 
 ## Example Flow
 
