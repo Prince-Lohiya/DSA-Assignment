@@ -4,4 +4,5 @@
 *.o
 *.d
 triage
+build/
 ai-context/

@@ -34,16 +34,20 @@ treated first.
 
 ```text
 DSA-Assignment/
-|-- main.c          # Menu loop and action handlers
-|-- heap.c          # Min-heap implementation
-|-- ui.c            # Input helper, Visuals
-|-- randgen.c       # Randomized patient generator
-|-- heap.h          # Patient/Heap struct definition and Heap API
-|-- ui.h            # UI API
-|-- randgen.h       # Randomized patient generator API
-|-- config.h        # Constants
-|-- .gitignore
-`-- README.md
+├── include/
+│   ├── config.h        # Constants and ANSI colors
+│   ├── heap.h          # Patient/Heap struct definition and Heap API
+│   ├── randgen.h       # Randomized patient generator API
+│   └── ui.h            # UI API
+├── src/
+│   ├── heap.c          # Min-heap implementation
+│   ├── main.c          # Menu loop and action handlers
+│   ├── randgen.c       # Randomized patient generator
+│   └── ui.c            # Input helper, Visuals
+├── build/              # Build intermediates (.o, .d) - generated
+├── Makefile
+├── .gitignore
+└── README.md
 ```
 
 ## Requirements
@@ -71,21 +75,21 @@ On MinGW without `make` on your PATH, use `mingw32-make` instead.
 #### Windows (MinGW or GCC)
  
 ```powershell
-gcc main.c heap.c ui.c randgen.c -o triage.exe
+gcc -Iinclude src/main.c src/heap.c src/ui.c src/randgen.c -o triage.exe
 .\triage.exe
 ```
  
 #### Linux or macOS
  
 ```bash
-gcc main.c heap.c ui.c randgen.c -o triage
+gcc -Iinclude src/main.c src/heap.c src/ui.c src/randgen.c -o triage
 ./triage
 ```
  
 For stricter compiler checks:
  
 ```bash
-gcc -Wall -Wextra -Wpedantic main.c heap.c ui.c randgen.c -o triage
+gcc -Iinclude -Wall -Wextra -Wpedantic src/main.c src/heap.c src/ui.c src/randgen.c -o triage
 ```
  
 If the spinner or checkmark renders as garbage in your terminal, set
