@@ -97,7 +97,7 @@ gcc -Iinclude -Wall -Wextra -Wpedantic src/main.c src/heap.c src/ui.c src/randge
 ```
  
 If the spinner or checkmark renders as garbage in your terminal, set
-`USE_UNICODE` to `0` in `config.h` to fall back to plain ASCII.
+`USE_UNICODE` to `0` in `include/config.h` to fall back to plain ASCII.
 
 ## Menu Options
 
@@ -116,7 +116,7 @@ If the spinner or checkmark renders as garbage in your terminal, set
 
 ### Randomized Patient Distributions
 
-Option `9` (`randgen.c`) generates realistic test patients with unique IDs (`1-99999`),
+Option `9` (`src/randgen.c`) generates realistic test patients with unique IDs (`1-99999`),
 diverse `"First Last"` names, weighted age bands (`0-17`: 10%, `18-39`: 20%, `40-70`: 45%,
 `71-95`: 22%, `96-110`: 3%), and weighted triage priorities (`1`: 5%, `2`: 15%, `3`: 35%,
 `4`: 30%, `5`: 15%), with a ~30% chance of shifting one level more urgent for ages `<= 5` or `>= 75`.
