@@ -1,4 +1,4 @@
-<p align="center"><img width="550" height="117" alt="image" src="https://github.com/user-attachments/assets/744f8232-9d8c-4a6c-aa33-ba946a9131e3" /></p>
+<p align="center"><img width="585" height="142" alt="image" src="https://github.com/user-attachments/assets/e3450978-1c4b-43b8-86d1-c8eaf5bca0d8" /></p>
 
 
 A console-based emergency room queue written in C using a binary min-heap.
@@ -20,7 +20,7 @@ uses arrival order as the tie-breaker.
 - Live queue occupancy, priority counts, and next-patient status bar above the menu
 - Cancelable input prompts (`0`/`q`/Enter) to return cleanly to the menu
 
-<img width="300" height="239" alt="image" src="https://github.com/user-attachments/assets/4ba3cd5f-adf5-452d-97cc-9a16f50e9b97" />
+<img width="497" height="317" alt="image" src="https://github.com/user-attachments/assets/f47c4e0a-1706-4427-a2cf-976614607e1e" />
 
 
 ## Priority Levels
