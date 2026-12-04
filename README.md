@@ -14,9 +14,11 @@ uses arrival order as the tie-breaker.
 - Search for a patient by ID
 - Change a patient's priority
 - Discharge or remove a waiting patient
-- Display all patients in treatment order
-- Inspect the internal heap array
-- Admit randomized patients with realistic demographics and triage weights for testing
+- Display all patients in treatment order in a boxed table
+- Inspect the internal heap as a binary tree (up to 15 patients) or array
+- Batch-admit randomized patients with realistic demographics and triage weights for testing
+- Live queue occupancy, priority counts, and next-patient status bar above the menu
+- Cancelable input prompts (`0`/`q`/Enter) to return cleanly to the menu
 
 <img width="300" height="239" alt="image" src="https://github.com/user-attachments/assets/4ba3cd5f-adf5-452d-97cc-9a16f50e9b97" />
 
@@ -109,8 +111,8 @@ If the spinner or checkmark renders as garbage in your terminal, set
 5. Change patient priority
 6. Remove patient from queue
 7. Display all waiting patients
-8. Display heap array
-9. Add randomized patient (for testing)
+8. Display heap tree / array
+9. Add randomized patients (batch testing)
 10. Exit
 ```
 

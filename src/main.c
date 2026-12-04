@@ -2,21 +2,35 @@
 #include "ui.h"
 #include "randgen.h"
 
+#define TREE_MAX_NODES 15
+
 void addPatient(Heap *h) {
     if (isFull(h)) {
         printf("Emergency room is full. Cannot admit more patients.\n");
         return;
     }
     Patient p;
-    p.id = readInt("Enter patient ID (1-99999): ", 1, 99999);
+    if (!readIntCancel("Enter patient ID (1-99999, 0/q to cancel): ", 1, 99999, &p.id)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     if (findIndex(h, p.id) != -1) {
         printf("A patient with ID %d is already in the queue.\n", p.id);
         return;
     }
-    readName(p.name);
-    p.age = readInt("Enter age (0-120): ", 0, 120);
+    if (!readNameCancel(p.name)) {
+        printf("Action cancelled.\n");
+        return;
+    }
+    if (!readIntCancel("Enter age (0-120, q/Enter to cancel): ", 0, 120, &p.age)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     printPriorityGuide();
-    p.priority = readInt("Enter priority (1-5): ", 1, 5);
+    if (!readIntCancel("Enter priority (1-5, 0/q to cancel): ", 1, 5, &p.priority)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     insertPatient(h, p);
     printf("Patient %s admitted with priority: %s.\n", p.name, levelName[p.priority]);
 }
@@ -30,6 +44,7 @@ void treatNext(Heap *h) {
     printf("Now treating:\n");
     printHeader();
     printPatient(p);
+    printTableFooter();
 }
 
 void viewNext(Heap *h) {
@@ -41,6 +56,7 @@ void viewNext(Heap *h) {
     printf("Next patient to be treated:\n");
     printHeader();
     printPatient(p);
+    printTableFooter();
 }
 
 void searchPatient(Heap *h) {
@@ -48,7 +64,11 @@ void searchPatient(Heap *h) {
         printf("No patients waiting.\n");
         return;
     }
-    int id = readInt("Enter patient ID to search: ", 1, 99999);
+    int id;
+    if (!readIntCancel("Enter patient ID to search (0/q to cancel): ", 1, 99999, &id)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     int i = findIndex(h, id);
     if (i == -1) {
         printf("Patient with ID %d not found.\n", id);
@@ -56,6 +76,7 @@ void searchPatient(Heap *h) {
     }
     printHeader();
     printPatient(h->data[i]);
+    printTableFooter();
 }
 
 void changePriority(Heap *h) {
@@ -63,13 +84,21 @@ void changePriority(Heap *h) {
         printf("No patients waiting.\n");
         return;
     }
-    int id = readInt("Enter patient ID: ", 1, 99999);
+    int id;
+    if (!readIntCancel("Enter patient ID (0/q to cancel): ", 1, 99999, &id)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     if (findIndex(h, id) == -1) {
         printf("Patient with ID %d not found.\n", id);
         return;
     }
     printPriorityGuide();
-    int np = readInt("Enter new priority (1-5): ", 1, 5);
+    int np;
+    if (!readIntCancel("Enter new priority (1-5, 0/q to cancel): ", 1, 5, &np)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     updatePriority(h, id, np);
     printf("Priority updated to %s.\n", levelName[np]);
 }
@@ -79,7 +108,11 @@ void dischargePatient(Heap *h) {
         printf("No patients waiting.\n");
         return;
     }
-    int id = readInt("Enter patient ID to remove: ", 1, 99999);
+    int id;
+    if (!readIntCancel("Enter patient ID to remove (0/q to cancel): ", 1, 99999, &id)) {
+        printf("Action cancelled.\n");
+        return;
+    }
     int i = findIndex(h, id);
     if (i == -1) {
         printf("Patient with ID %d not found.\n", id);
@@ -100,12 +133,20 @@ void displayQueue(Heap *h) {
     printHeader();
     while (extractMin(&copy, &p))
         printPatient(p);
+    printTableFooter();
 }
 
 void displayHeapArray(Heap *h) {
     if (isEmpty(h)) {
         printf("Heap is empty.\n");
         return;
+    }
+    if (h->size <= TREE_MAX_NODES) {
+        printHeapTree(h);
+        printf("\n");
+    } else {
+        printf(GREY "Heap has %d patients (too large to show the tree properly; showing array view):\n" RESET,
+               h->size);
     }
     printf("Heap array (index: id/priority):\n");
     for (int i = 0; i < h->size; i++)
@@ -118,14 +159,26 @@ void addRandomPatient(Heap *h) {
         printf("Emergency room is full. Cannot admit more patients.\n");
         return;
     }
-    Patient p = randomPatient(h);
-    insertPatient(h, p);
-    int idx = findIndex(h, p.id);
-    if (idx != -1)
-        p = h->data[idx];
-    printf("Randomized patient admitted:\n");
+    int remaining = MAX - h->size;
+    char prompt[80];
+    snprintf(prompt, sizeof(prompt),
+             "How many patients to add (1-%d, Enter for 1, 0/q to cancel): ", remaining);
+    int count = 0;
+    if (!readIntDefault(prompt, 1, remaining, 1, &count)) {
+        printf("Action cancelled.\n");
+        return;
+    }
+    printf("Randomized %s admitted (%d):\n", count == 1 ? "patient" : "patients", count);
     printHeader();
-    printPatient(p);
+    for (int i = 0; i < count; i++) {
+        Patient p = randomPatient(h);
+        insertPatient(h, p);
+        int idx = findIndex(h, p.id);
+        if (idx != -1)
+            p = h->data[idx];
+        printPatient(p);
+    }
+    printTableFooter();
 }
 
 int main(void) {
@@ -141,8 +194,8 @@ int main(void) {
     h.size = 0;
     int choice;
     do {
-        clearScreen();
-        printBanner();
+        clearBody();
+        printStatusBar(&h);
         printMenu();
         choice = readInt("Enter choice: ", 1, MENU_EXIT);
         printf("\n");
