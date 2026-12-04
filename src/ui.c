@@ -57,7 +57,7 @@ void leaveAltScreen(void) {
         return;
     inAltScreen = 0;
     lastScrollRows = 0;
-    printf("\033[r\033[?1049l");
+    printf("\033[?25h\033[r\033[?1049l");
     fflush(stdout);
 }
 
@@ -522,4 +522,137 @@ void waitForEnter(void) {
     char buf[64];
     printf("\n" GREY "Press Enter to continue..." RESET);
     readLine(buf, sizeof(buf));
+}
+
+static void shuffleRows(int *order, int count) {
+    for (int i = count - 1; i > 0; i--) {
+        unsigned int r = (((unsigned int)rand() & 0x7FFFu) << 15)
+                       | ((unsigned int)rand() & 0x7FFFu);
+        int j = (int)(r % (unsigned int)(i + 1));
+        int t = order[i];
+        order[i] = order[j];
+        order[j] = t;
+    }
+}
+
+static void vaporizeRowsFallback(int rows) {
+    if (rows <= 0)
+        return;
+    if (rows > 200)
+        rows = 200;
+    int order[200];
+    for (int i = 0; i < rows; i++)
+        order[i] = i + 1;
+    shuffleRows(order, rows);
+
+    const int waves = 12;
+    for (int w = 0; w < waves; w++) {
+        int lo = (w * rows) / waves;
+        int hi = ((w + 1) * rows) / waves;
+        for (int i = lo; i < hi; i++)
+            printf("\033[%d;1H\033[2K", order[i]);
+        fflush(stdout);
+        SLEEP_MS(30);
+    }
+}
+
+void vaporizeExit(void) {
+#if USE_UNICODE
+    const char *spark = "\033[38;2;160;120;235m▒";
+    const char *fade  = "\033[90m░";
+#else
+    const char *spark = "\033[38;2;160;120;235m:";
+    const char *fade  = "\033[90m.";
+#endif
+
+#ifdef _WIN32
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode;
+    if (!GetConsoleMode(hOut, &mode))
+        return;
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+    if (!GetConsoleScreenBufferInfo(hOut, &csbi))
+        return;
+
+    int w = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+    int h = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+    if (w <= 0 || h <= 0)
+        return;
+
+    printf("\033[?25l\033[r");
+    fflush(stdout);
+
+    typedef struct { short r, c; } Cell;
+    Cell *cells = (Cell *)malloc((size_t)w * (size_t)h * sizeof(Cell));
+    WCHAR *rowBuf = (WCHAR *)malloc((size_t)w * sizeof(WCHAR));
+    int n = 0;
+
+    if (cells != NULL && rowBuf != NULL) {
+        for (int r = 0; r < h; r++) {
+            COORD coord;
+            coord.X = csbi.srWindow.Left;
+            coord.Y = (SHORT)(csbi.srWindow.Top + r);
+            DWORD readCount = 0;
+            if (ReadConsoleOutputCharacterW(hOut, rowBuf, (DWORD)w, coord, &readCount)) {
+                for (int c = 0; c < (int)readCount; c++) {
+                    if (rowBuf[c] != L' ' && rowBuf[c] != 0) {
+                        cells[n].r = (short)(r + 1);
+                        cells[n].c = (short)(c + 1);
+                        n++;
+                    }
+                }
+            }
+        }
+    }
+    free(rowBuf);
+
+    if (cells != NULL && n > 0) {
+        for (int i = n - 1; i > 0; i--) {
+            unsigned int rnd = (((unsigned int)rand() & 0x7FFFu) << 15)
+                             | ((unsigned int)rand() & 0x7FFFu);
+            int j = (int)(rnd % (unsigned int)(i + 1));
+            Cell t = cells[i];
+            cells[i] = cells[j];
+            cells[j] = t;
+        }
+        const int waves = 20;
+        for (int s = 0; s < waves + 2; s++) {
+            if (s >= 2) {
+                int lo = ((s - 2) * n) / waves;
+                int hi = ((s - 1) * n) / waves;
+                printf(RESET);
+                for (int i = lo; i < hi; i++)
+                    printf("\033[%d;%dH ", cells[i].r, cells[i].c);
+            }
+            if (s >= 1 && s - 1 < waves) {
+                int lo = ((s - 1) * n) / waves;
+                int hi = (s * n) / waves;
+                for (int i = lo; i < hi; i++)
+                    printf("\033[%d;%dH%s", cells[i].r, cells[i].c, fade);
+            }
+            if (s < waves) {
+                int lo = (s * n) / waves;
+                int hi = ((s + 1) * n) / waves;
+                for (int i = lo; i < hi; i++)
+                    printf("\033[%d;%dH%s", cells[i].r, cells[i].c, spark);
+            }
+            fflush(stdout);
+            SLEEP_MS(30);
+        }
+    } else {
+        vaporizeRowsFallback(h);
+    }
+    free(cells);
+#else
+    (void)spark;
+    (void)fade;
+    int rows = getTermRows();
+    if (rows <= 0)
+        return;
+    printf("\033[?25l\033[r");
+    fflush(stdout);
+    vaporizeRowsFallback(rows);
+#endif
+    printf(RESET "\033[2J\033[H\033[?25h");
+    fflush(stdout);
 }

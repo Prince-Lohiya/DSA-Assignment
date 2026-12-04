@@ -214,6 +214,7 @@ int main(void) {
         if (choice != MENU_EXIT)
             waitForEnter();
     } while (choice != MENU_EXIT);
+    vaporizeExit();
     leaveAltScreen();
     printf("Exiting. Stay safe.\n");
     return 0;

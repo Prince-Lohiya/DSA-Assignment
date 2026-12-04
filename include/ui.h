@@ -14,6 +14,7 @@ void clearScreen(void);
 void clearBody(void);
 void enterAltScreen(void);
 void leaveAltScreen(void);
+void vaporizeExit(void);
 
 int  readLine(char *buf, int size);
 int  readInt(const char *prompt, int lo, int hi);
