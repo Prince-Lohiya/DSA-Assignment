@@ -1,8 +1,8 @@
 # AI Usage Log (`AI_LOG.md`)
 
 **Course:** Data Structures and Applications  
-**Project:** [Enter Your Project Name]  
-**AI Tool Used:** ChatGPT
+**Project:** Hospital Triage
+**AI Tool Used:** Claude
 
 ---
 
