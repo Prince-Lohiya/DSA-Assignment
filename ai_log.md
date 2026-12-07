@@ -80,3 +80,81 @@ AI was used as a supporting tool for understanding data structures, exploring op
 The final implementation decisions were based on the project's requirements, data structure suitability, algorithmic complexity, and testing results.
 
 **Note:** AI-generated suggestions were treated as recommendations and required manual review and verification before implementation.
+
+---
+
+# AI Usage Log — Session 2 (Testing Utilities, Structure & UI Enhancements)
+
+**Course:** Data Structures and Applications  
+**Project:** Hospital Triage  
+**AI Tool Used:** Antigravity (Gemini)
+
+---
+
+## 1. Key Prompts Used
+
+| # | Prompt Summary | Purpose |
+|---|---|---|
+| 1 | "Read the instructions in `ai-context/` and implement the 'Add Randomized Patient' feature." | Generate realistic test patients with weighted age/priority distributions and unique IDs without modifying heap logic. |
+| 2 | "Structure the files into proper folders via a plan in `ai-context/`." | Reorganize the flat repository into `include/`, `src/`, and `build/` directories with updated `Makefile` and docs. |
+| 3 | "Review `README.md` after merge conflict resolution and update stale references." | Ensure no conflict markers remained and align inline paths (`include/config.h`, `src/randgen.c`) with the new folder structure. |
+| 4 | "Replace the `TRIAGE` title with a blocky logo and suggest extra UI/UX ideas." | Upgrade the startup banner to a solid ANSI-Shadow block logo and brainstorm DSA-showcase UI improvements. |
+| 5 | "Add the small-heap tree view (with large-heap array fallback), status bar, batch random admit, boxed tables, and cancelable prompts." | Make the min-heap structure visual for small heaps (`<= 15`) and improve overall console usability. |
+| 6 | "Keep the logo from reloading after each operation so only the bottom part refreshes." | Reduce terminal flicker and keep the `TRIAGE` header pinned using ANSI cursor positioning and scroll regions. |
+| 7 | "Make the whole UI vaporize when exiting." | Add a non-blocking dissolve animation on exit before restoring the user's terminal. |
+| 8 | "Can the terminal background be changed?" | Explore OSC 11 and ANSI true-color fill trade-offs (exploratory only; experimental theme changes were reverted). |
+
+---
+
+## 2. What AI Assisted With
+
+1. **Testing & Data Generation**
+   - Implemented `randgen.c` and `randgen.h` with `randInit()` and `randomPatient(Heap *h)`.
+   - Built Windows-safe 30-bit `randRange()` (combining two `rand()` calls to exceed `RAND_MAX = 32767`), cumulative `weightedPick()`, unique ID generation with linear-scan fallback, diverse ASCII `"First Last"` names, weighted age bands, and weighted triage priorities.
+   - Compiled and ran a temporary 10,000-patient statistical verification harness to confirm distributions, ID uniqueness, and min-heap ordering.
+
+2. **Project Structure & Build System**
+   - Authored `ai-context/folder-structure-plan.md` and reorganized headers into `include/` and sources into `src/` using `git mv` to preserve history.
+   - Updated `Makefile` with `-Iinclude`, a `build/` intermediate directory for `.o` and `.d` files, and cross-platform `mkdir`/`clean` rules for Windows (`cmd.exe` / `mingw32-make`) and POSIX shells.
+   - Updated `.gitignore` (`build/`, `ai-context/`) and `README.md` structure and build instructions.
+
+3. **UI/UX Enhancements & Terminal Graphics**
+   - Replaced the ASCII outline title with a 6-row solid blocky `TRIAGE` logo and made `gradientLine()` UTF-8 codepoint-aware so multi-byte characters stay intact.
+   - Added `printStatusBar()` above the menu showing the queue capacity bar, `Next:` patient preview, and `P1`–`P5` priority counts.
+   - Upgraded `printHeader()`, `printPatient()`, and added `printTableFooter()` for rounded box-drawing tables with automatic name truncation (`22` characters) to keep borders aligned.
+   - Added `printHeapTree()` to render a centered binary tree for heaps up to `15` nodes, falling back to the original array print with an explanatory notice for larger heaps.
+   - Added cancelable integer/name input helpers (`readIntCancel`, `readIntDefault`, `readNameCancel`) and batch count support in Option `9`.
+   - Added `clearBody()` using ANSI scroll regions (`\033[<top>;<rows>r`) so only the lower body refreshes between operations, and `vaporizeExit()` to dissolve screen content before leaving the alternate screen.
+
+---
+
+## 3. What Our Team Reviewed, Changed, or Fixed
+
+- Reviewed the `ai-context/` specifications and code changes across each stage before committing.
+- Resolved merge conflicts in `README.md`, committed verified baseline builds, and requested inline path cleanups where needed.
+- Rebuilt `triage.exe` locally after resolving a running-process file lock during an earlier build check.
+- Verified that `heap.c`, `heap.h`, and the `Patient` struct remained unchanged so all UI/UX additions stayed decoupled from the core min-heap DSA logic.
+- Reviewed experimental terminal background/theme changes and decided to undo them, keeping the clean original color scheme.
+
+---
+
+## 4. Implementation & Constraint Considerations
+
+The new testing, structural, and terminal UI additions were designed to showcase the min-heap without altering its algorithms or breaking cross-platform terminal compatibility.
+
+**Important considerations:**
+
+- `src/randgen.c` constrains generated IDs to `1–99999` with up to `1,000` random retries and a linear-scan fallback so ID generation cannot loop indefinitely as the queue approaches `MAX` (`100`).
+- `printHeapTree()` renders the binary tree only when `h->size <= 15` (`TREE_MAX_NODES`) so a 4-level tree (`<= 8` leaves) fits cleanly inside standard 80-column terminals, falling back to the array view for larger heaps.
+- `clearBody()` sets an ANSI scroll region from `BODY_TOP_ROW` to the terminal height so long tables do not scroll the `TRIAGE` banner off-screen.
+- `vaporizeExit()` checks for an interactive console (`GetConsoleMode` / `isatty`) so the dissolve animation runs for interactive users while piped or scripted runs exit immediately.
+
+---
+
+## 5. Final Observations
+
+AI assisted with rapid prototyping of testing utilities (`randgen`), repository organization (`include/` / `src/` / `build/`), and terminal UI/UX polish while leaving the core binary min-heap implementation untouched.
+
+All retained additions were compiled cleanly under `-Wall -Wextra -Wpedantic -O2` and verified interactively.
+
+**Note:** Experimental changes that did not fit the desired look (such as full terminal background recoloring) were manually reverted rather than committed.
