@@ -157,4 +157,4 @@ AI assisted with rapid prototyping of testing utilities (`randgen`), repository 
 
 All retained additions were compiled cleanly under `-Wall -Wextra -Wpedantic -O2` and verified interactively.
 
-**Note:** Experimental changes that did not fit the desired look (such as full terminal background recoloring) were manually reverted rather than committed.
+**Note:** Experimental changes that did not fit the desired look were manually reverted rather than committed.
